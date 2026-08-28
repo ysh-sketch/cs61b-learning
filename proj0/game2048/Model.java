@@ -108,69 +108,67 @@ public class Model extends Observable {
      * */
     public boolean tilt(Side side) {
         boolean changed;
-        changed = false;
+        changed = false;  // 初始化 changed 标志，表示棋盘是否改变
 
-        // Modify this.board (and perhaps this.score) to account
-        // for the tilt to the Side SIDE. If the board changed, set the
-        // changed local variable to true.
-        board.setViewingPerspective(side);
+        // TODO 注释...
+        board.setViewingPerspective(side);  //
+        //切换视角到指定方向，这样所有方向都可以用"向北移动"的逻辑处理
 
-
-//        Tile t = board.tile(2, 1);
-//        board.move(2, 3, t);
-//        t = board.tile(2, 0);
-//        board.move(2, 2, t);
-
-
-//      board.move(c, r, t) 是已经计算好要移动到这个位置的了
-
+        // merged[c][r] 记录每个位置是否已经发生过合并
+        // 因为每个方块在一次 tilt 中最多只能合并一次
         boolean[][] merged = new boolean[board.size()][board.size()];
-        for (int r = 2; r >= 0; r--) {
-            for (int c = 0; c <= 3; c++) {
-                Tile t = board.tile(c, r);
 
-                if (t != null) {
-                    // 处理当前tile：判断是否需要move，需要move到哪里，是否merge？
-                    // 向上移动，c不变，r加一
+        // 从 r=2 开始遍历到 r=0（跳过 r=3，因为最北边的方块不需要移动）
+        for (int r = 2; r >= 0; r--) {
+            // 遍历每一列 c=0 到 c=3
+            for (int c = 0; c <= 3; c++) {
+                Tile t = board.tile(c, r);  // 获取当前位置 (c, r) 的方块
+
+                if (t != null) {  // 如果这个位置有方块
+                    // 目标位置：列不变，行向上移动（dr = r + 1）
                     int dc = c, dr = r + 1;
+
+                    // 向上寻找目标位置，直到 dr=3（最北边）
                     while (dr <= 3) {
-                        Tile dt = board.tile(dc, dr);
-                        if (dt != null) {
-                            // 如果不应该移动到(dc,dr)，dr回退一格
+                        Tile dt = board.tile(dc, dr);  // 获取目标位置的方块
+                        if (dt != null) {  // 如果目标位置有方块
+                            // 如果目标位置已经合并过，或者数值不同，不能合并
+                            // dr 回退一格，停在当前位置
                             if (merged[dc][dr] == true || dt.value() != t.value()) {
                                 dr--;
                             }
+                            break;  // 找到目标位置，退出循环
+                        }
+
+                        if (dr == 3) {  // 如果已经到最北边
                             break;
                         }
 
-                        if (dr == 3) {
-                            break;
-                        }
-
-                        dr++;
+                        dr++;  // 继续向北寻找
                     }
 
-                    // 如果发生了移动，设置changed
+                    // 如果 dr != r，说明位置改变了
                     if (dr != r) {
                         changed = true;
                     }
-                    // 如果发生了merge
+
+                    // 调用 board.move() 执行移动/合并
+                    // 如果返回 true，说明发生了合并
                     if (board.move(dc, dr, t)) {
-                        merged[dc][dr] = true;
-                        score += board.tile(dc, dr).value();
+                        merged[dc][dr] = true;  // 标记这个位置已经合并过
+                        score += board.tile(dc, dr).value();  // 更新分数
                     }
                 }
             }
         }
 
+        board.setViewingPerspective(Side.NORTH);  // 恢复视角到北边
 
-        board.setViewingPerspective(Side.NORTH);
-
-        checkGameOver();
+        checkGameOver();  // 检查游戏是否结束
         if (changed) {
-            setChanged();
+            setChanged();  // 通知观察者棋盘改变了
         }
-        return changed;
+        return changed;  // 返回是否发生了改变
     }
 
     /** Checks if the game is over and sets the gameOver variable
