@@ -121,18 +121,8 @@ public class Model extends Observable {
 //        t = board.tile(2, 0);
 //        board.move(2, 2, t);
 
-//        "We anticipate that tilt will take you 3 to 10 hours to complete. " from TA
-//        finish it in 2021/03/03 17:40 - 19:02
-//        1.5h ^^
 
 //      board.move(c, r, t) 是已经计算好要移动到这个位置的了
-        /**
-         *  c,r
-         *  0,3  1,3  2,3  3,3
-         *  0,2  1,2  2,2  3,2
-         *  0,1  1,1  2,1  3,1
-         *  0,0  1,0  2,0  3,0
-         */
 
         boolean[][] merged = new boolean[board.size()][board.size()];
         for (int r = 2; r >= 0; r--) {
