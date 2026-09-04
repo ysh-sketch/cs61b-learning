@@ -14,6 +14,8 @@ public class GuitarHeroLite {
         GuitarString stringA = new GuitarString(CONCERT_A);
         GuitarString stringC = new GuitarString(CONCERT_C);
 
+        StdDraw.show(); // newer algs4 StdDraw requires an explicit show() to make the window visible
+
         while (true) {
 
             /* check if the user has typed a key; if so, process it */
